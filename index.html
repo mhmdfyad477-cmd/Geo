@@ -53,6 +53,7 @@ h1{font-size:34px;line-height:1.25;margin:28px 0 8px;font-weight:700}
 .sc{color:var(--mu);font-size:14px;margin-top:6px}
 .lk{background:none;border:0;color:var(--ac);padding:0;font-size:15px}
 .hide{display:none}
+.ch{font-size:22px;margin:30px 0 12px;padding-inline-start:12px;border-inline-start:5px solid var(--c)}.cg{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:560px){.cg{grid-template-columns:1fr 1fr}}.cd{background:var(--sf);border-radius:14px;overflow:hidden;border-top:4px solid var(--c)}.cd img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--ln)}.cb{padding:12px 14px 14px}.cb h3{margin:0;font-size:19px}.r{font-size:14px;margin-top:6px;border-inline-start:3px solid var(--ln);padding-inline-start:8px;line-height:1.5}.r span{display:block;font-size:12px;color:var(--mu)}.cb .lk{margin-top:10px}
 footer{max-width:720px;margin:0 auto;padding:8px 16px 36px;text-align:center;color:var(--mu);font-size:14px;line-height:1.9;border-top:1px solid var(--ln)}footer .h{color:#e0323c}footer b{display:block;color:var(--tx);font-weight:600;letter-spacing:.3px}
 .o.sl{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 20%,var(--sf))}
 .nav button:disabled{opacity:.4;cursor:default}
@@ -65,6 +66,7 @@ footer{max-width:720px;margin:0 auto;padding:8px 16px 36px;text-align:center;col
 <div class="wrap">
  <div class="top"><button class="lk" id="back" hidden>الرئيسية ›</button><span></span><button class="tb" id="th">الوضع</button></div>
  <main id="home"></main>
+ <main id="cards" class="hide"></main>
  <main id="exam" class="hide"><div class="stage hide" id="xst"><img id="xp" alt="صورة العينة"></div><div id="xd"></div></main>
  <main id="sample" class="hide">
   <div class="stage"><img id="pic" alt="صورة العينة"></div>
@@ -118,7 +120,7 @@ function qs(ci,i){const c=CATS[ci],r=c.r[i],o=[];
 const stat=ci=>{let t=0,g=0;CATS[ci].r.forEach((_,i)=>qs(ci,i).forEach(q=>{t++;if(A[q.key]===q.ans)g++}));return[g,t]};
 function home(){const el=$('#home');
  el.innerHTML='<h1>مراجعة العينات اليدوية</h1><p class="lead">اختر مجموعة، شوف صورة العينة، تعرّف عليها، وبعدين جاوب على أسئلتها.</p>'+CATS.map((c,ci)=>{const[g,t]=stat(ci);
- return `<button class="band" style="--c:var(${c.c})" data-go="${c.id}-1"><h2>${c.n}</h2><p>${c.r.length} عينات · أجبت صح على ${g} من ${t} سؤال</p><div class="th">${TH[c.id].map(s=>`<img src="${s}" alt="">`).join('')}</div><div class="bar"><i style="width:${g/t*100}%"></i></div></button>`}).join('')+`<button class="band" style="--c:var(--tx)" data-go="exam"><h2>محاكاة الامتحان العملي</h2><p>عينات مخلوطة من المجموعات التلاتة، والنتيجة في الآخر</p></button>`}
+ return `<button class="band" style="--c:var(${c.c})" data-go="${c.id}-1"><h2>${c.n}</h2><p>${c.r.length} عينات · أجبت صح على ${g} من ${t} سؤال</p><div class="th">${TH[c.id].map(s=>`<img src="${s}" alt="">`).join('')}</div><div class="bar"><i style="width:${g/t*100}%"></i></div></button>`}).join('')+`<button class="band" style="--c:var(--tx)" data-go="exam"><h2>محاكاة الامتحان العملي</h2><p>عينات مخلوطة من المجموعات التلاتة، والنتيجة في الآخر</p></button><button class="band" style="--c:var(--se)" data-go="cards"><h2>كروت العينات</h2><p>كل العينات بصورها وبياناتها في كروت للمراجعة</p></button>`}
 let E=null,rev=0,ci=0,ii=0;
 function sample(){const c=CATS[ci],r=c.r[ii],Q=qs(ci,ii);document.documentElement.style.setProperty('--ac',`var(${c.c})`);
  const done=q=>q.every(x=>A[x.key]!=null);
@@ -128,13 +130,16 @@ function sample(){const c=CATS[ci],r=c.r[ii],Q=qs(ci,ii);document.documentElemen
  <div class="card"><h3>${ans('n')?r[0]:'عينة رقم '+(ii+1)+'، ما هي؟'}</h3><div class="sc" style="margin:-4px 0 10px">${ans('t')?c.t:'نوع الصخر: ؟'}</div><div style="margin:0 0 10px"><button class="lk" data-rv>${rev?'إخفاء البيانات':'راجع البيانات قبل الحل'}</button></div><div class="kv">${c.f.map((f,k)=>{const o=ans('f'+k)||r[k+1]==null&&0;const show=ans('f'+k);return `<div class="${show?'f':''} ${k===0?'w':''}"><span>${f}</span>${show?(r[k+1]??'غير موضح في الملف'):(r[k+1]==null?'غير موضح في الملف':'؟')}</div>`}).join('')}</div><div class="sc">${g} صح من ${Q.length}${Q.some(q=>A[q.key]!=null)?' · <button class="lk" data-rs>إعادة العينة</button>':''}</div></div>
  ${Q.map((q,n)=>{const ch=A[q.key];return `<div class="q"><p>${n+1}. ${q.label}</p>${q.o.map((o,m)=>`<button class="o ${ch!=null?(o===q.ans?'ok':o===ch?'no':''):''}" data-q="${q.key}" data-m="${m}" ${ch!=null?'disabled':''}>${o}</button>`).join('')}</div>`}).join('')}
  <div class="nav"><button data-go="${c.id}-${ii}" ${ii?'':'disabled'}>‹ السابقة</button><button class="pr" data-go="${ii<c.r.length-1?c.id+'-'+(ii+2):''}">${ii<c.r.length-1?'التالية ›':'الرئيسية'}</button></div>`}
-function route(){const h=location.hash.slice(1),m=h.match(/^(ign|sed|met)-(\d+)$/),ex=h==='exam';
- $('#home').classList.toggle('hide',!!m||ex);$('#sample').classList.toggle('hide',!m);$('#exam').classList.toggle('hide',!ex);$('#back').hidden=!(m||ex);
+function route(){const h=location.hash.slice(1),m=h.match(/^(ign|sed|met)-(\d+)$/),ex=h==='exam',cd=h==='cards';
+ $('#cards').classList.toggle('hide',!cd);$('#home').classList.toggle('hide',!!m||ex||cd);$('#sample').classList.toggle('hide',!m);$('#exam').classList.toggle('hide',!ex);$('#back').hidden=!(m||ex||cd);
  if(!ex)E=null;
+ if(cd){document.documentElement.style.setProperty('--ac','var(--me)');cardsPg();scrollTo(0,0);return}
  if(ex){document.documentElement.style.setProperty('--ac','var(--me)');exam();scrollTo(0,0);return}
  if(!m){document.documentElement.style.setProperty('--ac','var(--ig)');home();return}
  ci=CATS.findIndex(c=>c.id===m[1]);ii=Math.min(CATS[ci].r.length,Math.max(1,+m[2]))-1;
  sample();scrollTo(0,0);$('#pic').src=IM[CATS[ci].id][ii]}
+function cardsPg(){$('#cards').innerHTML='<h1>كروت العينات</h1><p class="lead">كل العينات بصورها وبياناتها. دوس على جاوب أسئلتها تحت أي كارت.</p>'+CATS.map((c,ci)=>`<h2 class="ch" style="--c:var(${c.c})">${c.n}</h2><div class="cg">`+c.r.map((r,i)=>`<div class="cd" style="--c:var(${c.c})"><img data-c="${ci}" data-i="${i}" alt=""><div class="cb"><h3>${r[0]}</h3><div class="sc">${c.t} · عينة ${i+1}</div>${c.f.map((f,k)=>`<div class="r"><span>${f}</span>${r[k+1]??'غير موضح في الملف'}</div>`).join('')}<button class="lk" data-go="${c.id}-${i+1}">جاوب أسئلتها ›</button></div></div>`).join('')+'</div>').join('');
+ document.querySelectorAll('#cards img').forEach(m=>m.src=IM[CATS[+m.dataset.c].id][+m.dataset.i])}
 const shuf=a=>[...a].sort(()=>Math.random()-.5);
 function startEx(n){const P=[];CATS.forEach((c,ci)=>c.r.forEach((_,i)=>P.push([ci,i])));
  E={pos:0,L:shuf(P).slice(0,n).map(([ci,i])=>{const Q=qs(ci,i).map(q=>({label:q.label,ans:q.ans,k:q.k,o:shuf(q.o)}));
